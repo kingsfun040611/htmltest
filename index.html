@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游打卡清单</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // Tailwind 配置
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        neutral: '#F3F4F6',
+                        done: '#6B7280',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .card-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .item-hover {
+                transition: all 0.2s ease;
+            }
+            .item-hover:hover {
+                transform: translateY(-2px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 头部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-gray-800">
+                <i class="fa fa-map-marker text-primary mr-2"></i>旅游打卡清单
+            </h1>
+            <div class="flex gap-3">
+                <button id="showAllBtn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition">
+                    <i class="fa fa-list mr-1"></i>全部
+                </button>
+                <button id="showDoneBtn" class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-secondary/90 transition">
+                    <i class="fa fa-check-circle mr-1"></i>已完成
+                </button>
+                <button id="showTodoBtn" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+                    <i class="fa fa-clock-o mr-1"></i>未完成
+                </button>
+            </div>
+        </div>
+        <!-- 进度条 -->
+        <div class="container mx-auto px-4 pb-4">
+            <div class="w-full bg-gray-200 rounded-full h-4">
+                <div id="progressBar" class="bg-secondary h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-sm text-gray-600 mt-1 text-right" id="progressText">已完成：0 / 34</p>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 清单列表 -->
+        <div id="travelList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- 清单项将通过JS动态生成 -->
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-gray-500">
+            <p>© 2025 旅游打卡清单 | 记录每一次旅行的美好</p>
+            <div class="mt-2 flex justify-center gap-4">
+                <button class="text-gray-400 hover:text-primary transition">
+                    <i class="fa fa-github fa-lg"></i>
+                </button>
+                <button class="text-gray-400 hover:text-primary transition">
+                    <i class="fa fa-twitter fa-lg"></i>
+                </button>
+                <button class="text-gray-400 hover:text-primary transition">
+                    <i class="fa fa-instagram fa-lg"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 旅游清单数据
+        const travelList = [
+            { id: 1, name: "重庆 吃火锅 洪崖洞", done: false },
+            { id: 2, name: "南京 吹秦淮河的晚风", done: false },
+            { id: 3, name: "西安 看大唐不夜城", done: false },
+            { id: 4, name: "三亚 出趟海感受太阳", done: false },
+            { id: 5, name: "成都 看大熊猫 逛太古里", done: false },
+            { id: 6, name: "广州 喝早茶 看夜景", done: false },
+            { id: 7, name: "厦门 去看看鼓浪屿", done: false },
+            { id: 8, name: "北京 去一趟天安门", done: false },
+            { id: 9, name: "天津 去天津之眼", done: false },
+            { id: 10, name: "长沙 喝茶颜悦色", done: false },
+            { id: 11, name: "迪士尼 感受童年", done: false },
+            { id: 12, name: "大理 骑自行车 住民宿", done: false },
+            { id: 13, name: "哈尔滨 看看雪和冰雕", done: false },
+            { id: 14, name: "西藏 布达拉宫", done: false },
+            { id: 15, name: "苏州 看烟雨江南", done: false },
+            { id: 16, name: "杭州 看西湖的美景", done: false },
+            { id: 17, name: "西双版纳 在星光夜市吃喝", done: false },
+            { id: 18, name: "昆明 去滇池海埂大坝喂海鸥", done: false },
+            { id: 19, name: "内蒙 住蒙古包骑马", done: false },
+            { id: 20, name: "四川 蓝色星球", done: false },
+            { id: 21, name: "武汉 去趟黄鹤楼", done: false },
+            { id: 22, name: "澳门 看巴黎铁塔", done: false },
+            { id: 23, name: "敦煌 看敦煌骑骆驼", done: false },
+            { id: 24, name: "贵阳 看黄果树瀑布", done: false },
+            { id: 25, name: "宁夏 住进沙漠看星星", done: false },
+            { id: 26, name: "青岛 喝啤酒、看八大关的红瓦绿树", done: false },
+            { id: 27, name: "桂林 坐竹筏游漓江", done: false },
+            { id: 28, name: "丽江 逛古城、去玉龙雪山看日照金山", done: false },
+            { id: 29, name: "泉州 逛蟳埔村，体验簪花", done: false },
+            { id: 30, name: "长白山 冬天滑雪、夏天看天池", done: false },
+            { id: 31, name: "景德镇 做陶瓷感受千年瓷都", done: false },
+            { id: 32, name: "吉林 看雾凇奇观，吃地道韩餐", done: false },
+            { id: 33, name: "新疆 伊犁薰衣草花海", done: false },
+            { id: 34, name: "青海 茶卡盐湖 青海湖落日", done: false }
+        ];
+
+        // DOM元素
+        const travelListEl = document.getElementById('travelList');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const showAllBtn = document.getElementById('showAllBtn');
+        const showDoneBtn = document.getElementById('showDoneBtn');
+        const showTodoBtn = document.getElementById('showTodoBtn');
+
+        // 当前筛选状态
+        let currentFilter = 'all'; // all/done/todo
+
+        // 初始化清单
+        function initList() {
+            renderList();
+            updateProgress();
+        }
+
+        // 渲染清单列表
+        function renderList() {
+            travelListEl.innerHTML = '';
+            
+            // 根据筛选状态过滤数据
+            let filteredList = travelList;
+            if (currentFilter === 'done') {
+                filteredList = travelList.filter(item => item.done);
+            } else if (currentFilter === 'todo') {
+                filteredList = travelList.filter(item => !item.done);
+            }
+
+            // 生成清单项
+            filteredList.forEach(item => {
+                const listItem = document.createElement('div');
+                listItem.className = `bg-white rounded-lg p-4 card-shadow item-hover ${item.done ? 'opacity-70' : ''}`;
+                listItem.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">
+                                ${item.id}
+                            </span>
+                            <p class="text-gray-800 ${item.done ? 'line-through text-done' : ''}">${item.name}</p>
+                        </div>
+                        <button class="toggle-btn flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition
+                            ${item.done ? 'bg-secondary border-secondary text-white' : 'border-gray-300 hover:border-primary'}">
+                            ${item.done ? '<i class="fa fa-check text-xs"></i>' : ''}
+                        </button>
+                    </div>
+                `;
+
+                // 绑定点击事件 - 切换打卡状态
+                listItem.querySelector('.toggle-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    item.done = !item.done;
+                    renderList();
+                    updateProgress();
+                    saveStatus();
+                });
+
+                // 点击整个卡片切换状态
+                listItem.addEventListener('click', () => {
+                    item.done = !item.done;
+                    renderList();
+                    updateProgress();
+                    saveStatus();
+                });
+
+                travelListEl.appendChild(listItem);
+            });
+
+            // 无数据提示
+            if (filteredList.length === 0) {
+                travelListEl.innerHTML = `
+                    <div class="col-span-3 text-center py-12 text-gray-500">
+                        <i class="fa fa-inbox text-4xl mb-3 opacity-30"></i>
+                        <p>暂无${currentFilter === 'done' ? '已完成' : '未完成'}的打卡项</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const doneCount = travelList.filter(item => item.done).length;
+            const total = travelList.length;
+            const progress = (doneCount / total) * 100;
+            
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `已完成：${doneCount} / ${total}`;
+        }
+
+        // 保存打卡状态到本地存储
+        function saveStatus() {
+            localStorage.setItem('travelListStatus', JSON.stringify(travelList));
+        }
+
+        // 加载本地存储的打卡状态
+        function loadStatus() {
+            const savedStatus = localStorage.getItem('travelListStatus');
+            if (savedStatus) {
+                const parsedStatus = JSON.parse(savedStatus);
+                // 同步更新状态
+                travelList.forEach((item, index) => {
+                    item.done = parsedStatus[index].done;
+                });
+            }
+        }
+
+        // 绑定筛选按钮事件
+        function bindFilterEvents() {
+            showAllBtn.addEventListener('click', () => {
+                currentFilter = 'all';
+                updateButtonStyles();
+                renderList();
+            });
+
+            showDoneBtn.addEventListener('click', () => {
+                currentFilter = 'done';
+                updateButtonStyles();
+                renderList();
+            });
+
+            showTodoBtn.addEventListener('click', () => {
+                currentFilter = 'todo';
+                updateButtonStyles();
+                renderList();
+            });
+        }
+
+        // 更新按钮样式
+        function updateButtonStyles() {
+            // 重置所有按钮样式
+            showAllBtn.className = 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition';
+            showDoneBtn.className = 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition';
+            showTodoBtn.className = 'bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition';
+
+            // 激活当前选中按钮
+            if (currentFilter === 'all') {
+                showAllBtn.className = 'bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition';
+            } else if (currentFilter === 'done') {
+                showDoneBtn.className = 'bg-secondary text-white px-4 py-2 rounded-lg hover:bg-secondary/90 transition';
+            } else if (currentFilter === 'todo') {
+                showTodoBtn.className = 'bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition';
+            }
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStatus();
+            bindFilterEvents();
+            updateButtonStyles();
+            initList();
+        });
+    </script>
+</body>
+</html>
